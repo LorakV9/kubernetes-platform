@@ -7,6 +7,18 @@ case "$TEAM" in
   *) echo "Invalid team"; exit 1 ;;
 esac
 
+
+EXPECTED_USER="${TEAM#team-}-developer"
+
+CURRENT_USER=$(argocd account get-user-info | awk '/^Username:/ {print $2}')
+
+if [ "$CURRENT_USER" != "$EXPECTED_USER" ]; then
+    echo "ERROR: Incorrect logged-in user"
+    echo "Expected: $EXPECTED_USER"
+    echo "Actual: $CURRENT_USER"
+    exit 1
+fi
+
 echo "=== LOGGED USER ==="
 argocd account get-user-info
 
