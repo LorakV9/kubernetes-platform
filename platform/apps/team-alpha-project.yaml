@@ -26,6 +26,8 @@ spec:
       kind: StatefulSet
     - group: "platform.example.org"
       kind: WebApp
+    - group: "platform.example.org"
+      kind: Database
   roles:
     - name: developer
       description: Developer permissions

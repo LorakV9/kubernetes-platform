@@ -1,0 +1,9 @@
+apiVersion: platform.example.org/v1alpha1
+kind: Database
+metadata:
+  name: beta-db
+  namespace: team-beta
+spec:
+  databaseName: betadb
+  storage: 1Gi
+  secretName: beta-db-auth
