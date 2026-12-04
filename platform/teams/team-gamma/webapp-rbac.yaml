@@ -1,0 +1,23 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: webapp-user
+  namespace: team-gamma
+rules:
+  - apiGroups: ["platform.example.org"]
+    resources: ["webapps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: webapp-user-binding
+  namespace: team-gamma
+subjects:
+  - kind: ServiceAccount
+    name: developer
+    namespace: team-gamma
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: webapp-user

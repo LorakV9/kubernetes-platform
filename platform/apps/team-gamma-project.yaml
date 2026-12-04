@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-gamma
+  namespace: argocd
+spec:
+  description: Development project for team-gamma
+  sourceRepos:
+    - https://github.com/LorakV9/kubernetes-platform.git
+  destinations:
+    - namespace: team-gamma
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Pod
+    - group: "apps"
+      kind: Deployment
+    - group: "apps"
+      kind: ReplicaSet
+    - group: "apps"
+      kind: StatefulSet
+    - group: "platform.example.org"
+      kind: WebApp
+    - group: "platform.example.org"
+      kind: Database
+  roles:
+    - name: developer
+      description: Developer permissions
+      policies:
+        - p, proj:team-gamma:developer, applications, get, team-gamma/*, allow
+        - p, proj:team-gamma:developer, applications, sync, team-gamma/*, allow

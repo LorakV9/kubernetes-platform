@@ -1,0 +1,9 @@
+apiVersion: platform.example.org/v1alpha1
+kind: WebApp
+metadata:
+  name: gamma-web
+  namespace: team-gamma
+spec:
+  replicas: 1
+  image: busybox:1.37
+  message: "Welcome to team-gamma"

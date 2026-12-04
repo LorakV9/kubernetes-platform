@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: team-gamma-workloads
+  namespace: argocd
+spec:
+  project: team-gamma
+  source:
+    repoURL: https://github.com/LorakV9/kubernetes-platform.git
+    targetRevision: main
+    path: teams/team-gamma
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team-gamma
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
