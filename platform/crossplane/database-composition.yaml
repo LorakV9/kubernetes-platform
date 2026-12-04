@@ -137,9 +137,8 @@ spec:
                 fromFieldPath: spec.secretName
                 toFieldPath: spec.template.spec.containers[0].env[2].valueFrom.secretKeyRef.name
             readinessChecks:
-              - type: MatchInteger
+              - type: NonEmpty
                 fieldPath: status.readyReplicas
-                matchInteger: 1
 
           - name: service
             base:
