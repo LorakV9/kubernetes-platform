@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: team-beta-environment
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/LorakV9/kubernetes-platform.git
+    targetRevision: main
+    path: platform/teams/team-beta
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team-beta
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
