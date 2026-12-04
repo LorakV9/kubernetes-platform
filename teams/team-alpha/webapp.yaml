@@ -4,6 +4,6 @@ metadata:
   name: alpha-web
   namespace: team-alpha
 spec:
-  replicas: 2
+  replicas: 3
   image: busybox:1.37
   message: "Team Alpha - Created by Crossplane"
