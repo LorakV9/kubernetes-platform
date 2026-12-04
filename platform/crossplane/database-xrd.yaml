@@ -1,0 +1,40 @@
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: databases.platform.example.org
+spec:
+  scope: Namespaced
+  group: platform.example.org
+  names:
+    kind: Database
+    plural: databases
+  defaultCompositionRef:
+    name: database-standard
+  enforcedCompositionRef:
+    name: database-standard
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - secretName
+              properties:
+                databaseName:
+                  type: string
+                  pattern: '^[a-z][a-z0-9_]{0,62}$'
+                  default: appdb
+                storage:
+                  type: string
+                  enum:
+                    - 1Gi
+                    - 2Gi
+                  default: 1Gi
+                secretName:
+                  type: string
+                  minLength: 1

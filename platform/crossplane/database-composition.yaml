@@ -1,0 +1,168 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: database-standard
+spec:
+  compositeTypeRef:
+    apiVersion: platform.example.org/v1alpha1
+    kind: Database
+  mode: Pipeline
+  pipeline:
+    - step: create-database
+      functionRef:
+        name: function-patch-and-transform
+      input:
+        apiVersion: pt.fn.crossplane.io/v1beta1
+        kind: Resources
+        resources:
+          - name: storage
+            base:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: database
+              spec:
+                accessModes:
+                  - ReadWriteOnce
+                storageClassName: local-path
+                resources:
+                  requests:
+                    storage: 1Gi
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.storage
+                toFieldPath: spec.resources.requests.storage
+            readinessChecks:
+              - type: MatchString
+                fieldPath: status.phase
+                matchString: Bound
+
+          - name: postgres
+            base:
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: database
+              spec:
+                serviceName: database
+                replicas: 1
+                selector:
+                  matchLabels:
+                    app: database
+                template:
+                  metadata:
+                    labels:
+                      app: database
+                  spec:
+                    automountServiceAccountToken: false
+                    securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 999
+                      runAsGroup: 999
+                      fsGroup: 999
+                      seccompProfile:
+                        type: RuntimeDefault
+                    containers:
+                      - name: postgres
+                        image: postgres:16-bookworm
+                        ports:
+                          - containerPort: 5432
+                        env:
+                          - name: POSTGRES_DB
+                            value: appdb
+                          - name: POSTGRES_USER
+                            value: appuser
+                          - name: POSTGRES_PASSWORD
+                            valueFrom:
+                              secretKeyRef:
+                                name: database-auth
+                                key: password
+                          - name: PGDATA
+                            value: /var/lib/postgresql/data/pgdata
+                        resources:
+                          requests:
+                            cpu: "100m"
+                            memory: "128Mi"
+                          limits:
+                            cpu: "400m"
+                            memory: "384Mi"
+                        securityContext:
+                          allowPrivilegeEscalation: false
+                          capabilities:
+                            drop: ["ALL"]
+                        volumeMounts:
+                          - name: data
+                            mountPath: /var/lib/postgresql/data
+                        readinessProbe:
+                          exec:
+                            command:
+                              - pg_isready
+                              - -U
+                              - appuser
+                          initialDelaySeconds: 5
+                          periodSeconds: 5
+                    volumes:
+                      - name: data
+                        persistentVolumeClaim:
+                          claimName: database
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.serviceName
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.selector.matchLabels.app
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.template.metadata.labels.app
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.template.spec.volumes[0].persistentVolumeClaim.claimName
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.databaseName
+                toFieldPath: spec.template.spec.containers[0].env[0].value
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.secretName
+                toFieldPath: spec.template.spec.containers[0].env[2].valueFrom.secretKeyRef.name
+            readinessChecks:
+              - type: MatchInteger
+                fieldPath: status.readyReplicas
+                matchInteger: 1
+
+          - name: service
+            base:
+              apiVersion: v1
+              kind: Service
+              metadata:
+                name: database
+              spec:
+                clusterIP: None
+                selector:
+                  app: database
+                ports:
+                  - port: 5432
+                    targetPort: 5432
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: metadata.name
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.namespace
+                toFieldPath: metadata.namespace
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.selector.app
+            readinessChecks:
+              - type: None
