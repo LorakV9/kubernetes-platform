@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: forbidden-repository-test
+  namespace: argocd
+spec:
+  project: team-alpha
+  source:
+    repoURL: https://github.com/LorakV9/team-beta-apps.git
+    targetRevision: main
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team-alpha
