@@ -6,13 +6,13 @@ metadata:
 spec:
   project: team-gamma
   source:
-    repoURL: https://github.com/LorakV9/kubernetes-platform.git
+    repoURL: https://github.com/LorakV9/team-gamma-apps.git
     targetRevision: main
-    path: teams/team-gamma
+    path: .
   destination:
     server: https://kubernetes.default.svc
     namespace: team-gamma
   syncPolicy:
     automated:
-      prune: true
+      prune: false
       selfHeal: true

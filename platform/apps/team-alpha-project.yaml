@@ -6,7 +6,7 @@ metadata:
 spec:
   description: Development project for team-alpha
   sourceRepos:
-    - https://github.com/LorakV9/kubernetes-platform.git
+    - https://github.com/LorakV9/team-alpha-apps.git
   destinations:
     - namespace: team-alpha
       server: https://kubernetes.default.svc

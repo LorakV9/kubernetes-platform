@@ -6,13 +6,13 @@ metadata:
 spec:
   project: team-alpha
   source:
-    repoURL: https://github.com/LorakV9/kubernetes-platform.git
+    repoURL: https://github.com/LorakV9/team-alpha-apps.git
     targetRevision: main
-    path: teams/team-alpha
+    path: .
   destination:
     server: https://kubernetes.default.svc
     namespace: team-alpha
   syncPolicy:
     automated:
-      prune: true
+      prune: false
       selfHeal: true

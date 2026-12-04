@@ -6,7 +6,7 @@ metadata:
 spec:
   description: Development project for team-beta
   sourceRepos:
-    - https://github.com/LorakV9/kubernetes-platform.git
+    - https://github.com/LorakV9/team-beta-apps.git
   destinations:
     - namespace: team-beta
       server: https://kubernetes.default.svc
