@@ -1,0 +1,9 @@
+apiVersion: platform.example.org/v1alpha1
+kind: WebApp
+metadata:
+  name: beta-web
+  namespace: team-beta
+spec:
+  replicas: 1
+  image: busybox:1.37
+  message: "Team Beta - Created by Crossplane"
