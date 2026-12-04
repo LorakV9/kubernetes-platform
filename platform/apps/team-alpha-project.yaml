@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: team-alpha
+  namespace: argocd
+spec:
+  description: Development project for team-alpha
+  sourceRepos:
+    - https://github.com/LorakV9/kubernetes-platform.git
+  destinations:
+    - namespace: team-alpha
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Pod
+    - group: "apps"
+      kind: Deployment
+    - group: "apps"
+      kind: ReplicaSet
+    - group: "apps"
+      kind: StatefulSet
+  roles:
+    - name: developer
+      description: Developer permissions
+      policies:
+        - p, proj:team-alpha:developer, applications, get, team-alpha/*, allow
+        - p, proj:team-alpha:developer, applications, sync, team-alpha/*, allow
