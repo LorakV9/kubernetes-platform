@@ -1,0 +1,139 @@
+=== PLATFORM STATUS ===
+pią, 4 gru 2026, 13:56:43 CET
+=== SYSTEM ===
+2
+               razem       użyte       wolne    dzielone   buf/cache    dostępne
+Pamięć:        7,8Gi       4,0Gi       902Mi        45Mi       2,8Gi       3,7Gi
+Wymiana:       3,6Gi       1,4Gi       2,2Gi
+ 13:56:43 up  3:10,  1 user,  load average: 32,68, 28,85, 27,47
+=== KUBERNETES ===
+NAME               STATUS   ROLES           AGE   VERSION
+karol-virtualbox   Ready    control-plane   21h   v1.37.2+k3s1
+=== ARGO CD ===
+NAME                     SYNC STATUS   HEALTH STATUS
+crossplane               Synced        Progressing
+crossplane-config        Synced        Healthy
+platform-root            Synced        Healthy
+team-alpha-environment   Synced        Healthy
+team-alpha-workloads     Synced        Healthy
+team-beta-environment    Synced        Healthy
+team-beta-workloads      Synced        Healthy
+team-gamma-environment   Synced        Healthy
+team-gamma-workloads     Synced        Healthy
+NAME         AGE
+default      21h
+team-alpha   113m
+team-beta    113m
+team-gamma   63m
+=== CROSSPLANE ===
+NAME                                                        READY   STATUS    RESTARTS        AGE
+crossplane-6cdccb7c45-qnppf                                 1/1     Running   7 (8m22s ago)   106m
+crossplane-rbac-manager-757cd5fb6d-7t5b4                    0/1     Error     1 (89s ago)     4m47s
+function-patch-and-transform-2656df90e52f-6b98bffdc-bck5c   1/1     Running   0               105m
+NAME                           INSTALLED   HEALTHY   PACKAGE                                                                     AGE
+function-patch-and-transform   True        True      xpkg.crossplane.io/crossplane-contrib/function-patch-and-transform:v0.8.2   105m
+NAME                             ESTABLISHED   OFFERED   AGE
+databases.platform.example.org   True                    76m
+webapps.platform.example.org     True                    91m
+NAME                XR-KIND    XR-APIVERSION                   AGE
+database-standard   Database   platform.example.org/v1alpha1   76m
+webapp-standard     WebApp     platform.example.org/v1alpha1   91m
+=== WEB APPLICATIONS ===
+NAMESPACE    NAME        SYNCED   READY   RESPONSIVE   COMPOSITION       AGE
+team-alpha   alpha-web   True     True    True         webapp-standard   88m
+team-beta    beta-web    True     True    True         webapp-standard   88m
+team-gamma   gamma-web   True     True    True         webapp-standard   63m
+=== DATABASES ===
+NAMESPACE   NAME      SYNCED   READY   RESPONSIVE   COMPOSITION         AGE
+team-beta   beta-db   True     True    True         database-standard   75m
+=== TEAM RESOURCES ===
+=== team-alpha ===
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/alpha-web   3/3     3            3           87m
+deployment.apps/web         1/1     1            1           113m
+
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/alpha-web-5bbc8c9d55-42s88   1/1     Running   0          12m
+pod/alpha-web-5bbc8c9d55-5c4sb   1/1     Running   0          13m
+pod/alpha-web-5bbc8c9d55-nkzkb   1/1     Running   0          11m
+pod/web-66988d6dd9-qchnw         1/1     Running   0          113m
+
+NAME                TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/alpha-web   ClusterIP   10.43.32.231   <none>        8080/TCP   69m
+service/web         ClusterIP   10.43.105.99   <none>        8080/TCP   113m
+NAME                       REQUEST                                                                                                                                                                                                                     LIMIT                                          AGE
+resourcequota/team-quota   count/deployments.apps: 2/5, persistentvolumeclaims: 0/3, pods: 4/10, requests.cpu: 200m/500m, requests.memory: 256Mi/512Mi, requests.storage: 0/5Gi, services: 2/5, services.loadbalancers: 0/0, services.nodeports: 0/0   limits.cpu: 800m/1, limits.memory: 512Mi/1Gi   126m
+
+NAME                     CREATED AT
+limitrange/team-limits   2026-12-04T10:50:09Z
+
+NAME                                                   POD-SELECTOR   AGE
+networkpolicy.networking.k8s.io/allow-dns              <none>         126m
+networkpolicy.networking.k8s.io/allow-same-namespace   <none>         126m
+networkpolicy.networking.k8s.io/default-deny           <none>         126m
+=== team-beta ===
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/beta-web   1/1     1            1           87m
+deployment.apps/web        1/1     1            1           113m
+
+NAME                       READY   AGE
+statefulset.apps/beta-db   1/1     75m
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/beta-db-0                   1/1     Running   0          70m
+pod/beta-web-7d8dcc978c-5sf5z   1/1     Running   0          87m
+pod/web-6858c75655-4prdq        1/1     Running   0          113m
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/beta-db    ClusterIP   None           <none>        5432/TCP   75m
+service/beta-web   ClusterIP   10.43.57.143   <none>        8080/TCP   87m
+service/web        ClusterIP   10.43.245.16   <none>        8080/TCP   113m
+
+NAME                            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/beta-db   Bound    pvc-863d4048-26a5-4ddc-b5ed-cad51e408a34   1Gi        RWO            local-path     <unset>                 75m
+NAME                       REQUEST                                                                                                                                                                                                                       LIMIT                                          AGE
+resourcequota/team-quota   count/deployments.apps: 2/5, persistentvolumeclaims: 1/3, pods: 3/10, requests.cpu: 200m/500m, requests.memory: 256Mi/512Mi, requests.storage: 1Gi/5Gi, services: 3/5, services.loadbalancers: 0/0, services.nodeports: 0/0   limits.cpu: 800m/1, limits.memory: 640Mi/1Gi   126m
+
+NAME                     CREATED AT
+limitrange/team-limits   2026-12-04T10:50:09Z
+
+NAME                                                   POD-SELECTOR   AGE
+networkpolicy.networking.k8s.io/allow-dns              <none>         126m
+networkpolicy.networking.k8s.io/allow-same-namespace   <none>         126m
+networkpolicy.networking.k8s.io/default-deny           <none>         126m
+=== team-gamma ===
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/gamma-web   1/1     1            1           64m
+
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/gamma-web-8484c5fd87-bhx2z   1/1     Running   0          64m
+
+NAME                TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
+service/gamma-web   ClusterIP   10.43.65.20   <none>        8080/TCP   64m
+NAME                       REQUEST                                                                                                                                                                                                                   LIMIT                                          AGE
+resourcequota/team-quota   count/deployments.apps: 1/5, persistentvolumeclaims: 0/3, pods: 1/10, requests.cpu: 50m/500m, requests.memory: 64Mi/512Mi, requests.storage: 0/5Gi, services: 1/5, services.loadbalancers: 0/0, services.nodeports: 0/0   limits.cpu: 200m/1, limits.memory: 128Mi/1Gi   64m
+
+NAME                     CREATED AT
+limitrange/team-limits   2026-12-04T11:52:50Z
+
+NAME                                                   POD-SELECTOR   AGE
+networkpolicy.networking.k8s.io/allow-dns              <none>         64m
+networkpolicy.networking.k8s.io/allow-same-namespace   <none>         64m
+networkpolicy.networking.k8s.io/default-deny           <none>         64m
+=== HTTP TESTS ===
+Team Alpha - Independent GitOps deployment
+Team Beta - Created by Crossplane
+Welcome to team-gamma
+=== DATABASE PERSISTENCE ===
+ id |          message          
+----+---------------------------
+  1 | Crossplane database works
+(1 row)
+
+=== RESOURCE UTILIZATION ===
+NAME               CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+karol-virtualbox   75m          3%       4893Mi          61%         
+NAME                                                        CPU(cores)   MEMORY(bytes)   
+crossplane-6cdccb7c45-qnppf                                 1m           70Mi            
+function-patch-and-transform-2656df90e52f-6b98bffdc-bck5c   1m           28Mi            
+=== END OF REPORT ===
