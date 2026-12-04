@@ -1,0 +1,9 @@
+.env
+.env.*
+*.key
+*.pem
+*.token
+kubeconfig
+kubeconfig.yaml
+secrets/
+bootstrap/argocd-install.yaml
